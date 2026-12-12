@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
+import { GoProjectSymlink } from "react-icons/go";
 import Loader from "../components/Loader";
 import { toast } from "react-hot-toast";
 import "../styles/utilities.css";
@@ -177,8 +177,13 @@ const Dashboard = () => {
           </div>
 
           {/* Projects Section */}
+          <div className="flex items-center w-32 p-2 gap-1 mb-4 bg-green-600 text-gray-200 font-bold rounded-md">
+            <h2>My Projects</h2>
+            <GoProjectSymlink />
+            </div>
+          
+
           <div className="bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-6 mb-8">
-            <h2 className="px-6 py-3 bg-green-600 text-white rounded-lg w-36">My Projects</h2>
             {projects.length > 0 ? (
               <ul className="space-y-4">
                 {projects.map((project) => (
@@ -198,7 +203,7 @@ const Dashboard = () => {
                     <div className="flex flex-col gap-2 ml-4">
                       <button
                         onClick={() => openEditModal(project)}
-                        className="px-3 py-1 bg-yellow-500 text-white rounded hover:bg-yellow-600"
+                        className="px-3 py-1 bg-blue-500 text-white rounded hover:bg-yellow-600"
                       >
                         Edit
                       </button>
@@ -296,8 +301,6 @@ const Dashboard = () => {
           </div>
         </div>
       )}
-
-      <Footer />
     </>
   );
 };

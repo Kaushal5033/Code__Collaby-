@@ -16,6 +16,7 @@ const app = express();
 const allowedOrigins = [
   "http://localhost:5173",
   "https://codecollaby-frontend.onrender.com",
+  "https://code-collaby-66ei.onrender.com"
 ];
 
 app.use(
