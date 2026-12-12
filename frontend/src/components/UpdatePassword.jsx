@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import axios from "axios";
 import { getUserId } from "../utils/userUtils";
-import loader from "../Assets/load2.svg";
 const BASE_URL = import.meta.env.VITE_BACKEND_URL;
 
 const UpdatePassword = () => {
@@ -25,7 +24,12 @@ const UpdatePassword = () => {
     setLoading(true);
     const userId = getUserId();
    try {
-    const response = await axios.post(`${BASE_URL}/api/update-password/${userId}`,formData)
+    const response = await axios.post(`${BASE_URL}/api/update-password/${userId}`,formData,{
+      withCredentials: true,
+      headers: {
+        "Content-Type": "application/json",
+      },
+    })
     
     if(response.status == 200){
       toast.success(response.data.message, {
@@ -54,7 +58,7 @@ const UpdatePassword = () => {
     <div className="min-h-screen bg-black text-white flex justify-center items-center px-4">
       <div className="bg-zinc-900 p-10 rounded-xl shadow-xl w-full max-w-md">
         <h2 className="text-3xl font-bold text-center mb-6">
-          Change <span className="text-blue-500">Password</span>
+          Update <span className="text-blue-500">Password</span>
         </h2>
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
@@ -92,7 +96,7 @@ const UpdatePassword = () => {
             className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl transition"
             disabled={loading}
           >
-            {loading ? <img src={loader} alt="Loading..." className="w-6 h-6 mx-auto animate-spin" /> : "Update Password"}
+            {loading ? <img src='/load2.svg' alt="Loading..." className="w-6 h-6 mx-auto animate-spin" /> : "Update Password"}
           </button>
         </form>
       </div>

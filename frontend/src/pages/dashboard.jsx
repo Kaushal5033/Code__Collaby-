@@ -2,11 +2,10 @@ import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
+import { GoProjectSymlink } from "react-icons/go";
 import Loader from "../components/Loader";
 import { toast } from "react-hot-toast";
 import "../styles/utilities.css";
-import MyProjects from "../components/MyProjects";
 
 const BASE_URL = import.meta.env.VITE_BACKEND_URL;
 
@@ -130,6 +129,7 @@ const Dashboard = () => {
   const handleDeleteProject = async (id) => {
     if (!window.confirm("Are you sure you want to delete this project?"))
       return;
+
     try {
       await axios.delete(`${BASE_URL}/api/projects/delete/${id}`, {
         withCredentials: true,
@@ -147,7 +147,7 @@ const Dashboard = () => {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-gradient-to-b from-[#1E293B] to-[#111827]">
+      <div className="min-h-screen bg-gradient-to-b from-[#1E293B] to-[#0F172A]">
         <div className="max-w-7xl mx-auto px-4 py-8">
           {/* Profile Section */}
           <div className="mt-28 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-6 mb-8">
@@ -177,11 +177,50 @@ const Dashboard = () => {
           </div>
 
           {/* Projects Section */}
-          <MyProjects
-            projects={projects}
-            openEditModal={openEditModal}
-            handleDeleteProject={handleDeleteProject}
-          />
+          <div className="flex items-center w-32 p-2 gap-1 mb-4 bg-green-600 text-gray-200 font-bold rounded-md">
+            <h2>My Projects</h2>
+            <GoProjectSymlink />
+            </div>
+          
+
+          <div className="bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-6 mb-8">
+            {projects.length > 0 ? (
+              <ul className="space-y-4">
+                {projects.map((project) => (
+                  <li
+                    key={project._id}
+                    className="bg-gray-800/50 p-4 rounded-lg flex justify-between items-start"
+                  >
+                    <div>
+                      <Link
+                        to={`/projects/${project._id}`}
+                        className="text-blue-400 hover:underline text-lg font-semibold"
+                      >
+                        {project.title}
+                      </Link>
+                      <p className="text-gray-400">{project.description}</p>
+                    </div>
+                    <div className="flex flex-col gap-2 ml-4">
+                      <button
+                        onClick={() => openEditModal(project)}
+                        className="px-3 py-1 bg-blue-500 text-white rounded hover:bg-yellow-600"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleDeleteProject(project._id)}
+                        className="px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-gray-400">You have no projects yet.</p>
+            )}
+          </div>
         </div>
       </div>
 
@@ -262,8 +301,6 @@ const Dashboard = () => {
           </div>
         </div>
       )}
-
-      <Footer />
     </>
   );
 };

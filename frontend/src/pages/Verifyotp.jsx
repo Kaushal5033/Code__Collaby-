@@ -3,10 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import axios from "axios";
-import HomeBg from "../Assets/bg.svg";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import loader from "../Assets/load2.svg";
 const BASE_URL = import.meta.env.VITE_BACKEND_URL;
 
 const Verifyotp = () => {
@@ -97,7 +95,7 @@ const Verifyotp = () => {
       <Navbar />
       <div
         className="min-h-screen flex flex-col items-center justify-center p-4 sm:p-8 bg-cover bg-center relative"
-        style={{ backgroundImage: `url(${HomeBg})` }}
+        style={{ backgroundImage: `url(/bg.svg)` }}
       >
         <div className="relative z-10 mx-auto w-full max-w-md p-4 sm:p-6 md:p-10 rounded-3xl bg-white/10 backdrop-blur-xl ring-1 ring-white/30 shadow-2xl text-center space-y-6 sm:space-y-8">
           <h1 className="text-3xl sm:text-4xl font-extrabold text-white drop-shadow-lg">
@@ -125,7 +123,7 @@ const Verifyotp = () => {
             >
               {loading ? (
                 <img
-                  src={loader}
+                  src='/load2.svg'
                   alt="Loading..."
                   className="w-6 h-6 mx-auto animate-spin"
                 />
