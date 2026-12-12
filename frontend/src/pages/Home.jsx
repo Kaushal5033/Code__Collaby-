@@ -1,41 +1,49 @@
 import React, { useState, useEffect, useCallback, lazy, Suspense } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { toast } from "react-hot-toast";
-import { fetchUserData, isAuthenticated as checkAuth } from "../utils/userUtils";
+import {Link} from "react-router-dom";
+import axios from "axios";
+import Loader from "../components/Loader";
 import "../styles/utilities.css";
 
 // Lazy load Navbar & Footer to reduce initial bundle
 const Navbar = lazy(() => import("../components/Navbar"));
 const Footer = lazy(() => import("../components/Footer"));
 
+const BASE_URL = import.meta.env.VITE_BACKEND_URL;
+
 const Home = () => {
-  const navigate = useNavigate();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [userName, setUserName] = useState("");
 
   // Use useCallback to avoid re-creating function
-  const checkAuthentication = useCallback(async () => {
-    if (checkAuth()) {
-      setIsAuthenticated(true);
-      const userData = await fetchUserData(localStorage.getItem("userId"));
 
-      if (userData?.message) {
-        toast.error(userData.message, { id: "error", duration: 2000 });
-        setIsAuthenticated(false);
-        localStorage.removeItem("userId");
+  const getUserData = useCallback(async () => {
+    try {
+      const res = await axios.get(`${BASE_URL}/api/users/dashboard`, {
+        withCredentials: true,
+      });
 
-        // Delay navigation slightly so toast is visible
-        setTimeout(() => navigate("/login"), 1500);
-        return;
+      const userData = res.data?.data;
+      if (userData) {
+        setIsAuthenticated(true);
+        setUserName(userData.fullName || "");
+        
       }
-
-      setUserName(userData?.fullName || "");
+    } catch (error) {
+      // Guest user (401) hone par error toast mat dikhayein, bas logged-out state rakhein
+      setUserName("");
+      setIsAuthenticated(false);
     }
-  }, [navigate]);
+    finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    checkAuthentication();
-  }, [checkAuthentication]);
+    getUserData();
+  }, [getUserData]);
+
+    if (loading) return <Loader />;
 
   return (
     <>
@@ -51,9 +59,12 @@ const Home = () => {
         <div className="relative z-10 w-full mx-auto max-w-4xl p-4 sm:p-6 md:p-10 rounded-3xl bg-white/10 backdrop-blur-xl ring-1 ring-white/30 shadow-2xl text-center space-y-6 sm:space-y-10">
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white drop-shadow-lg">
             {isAuthenticated ? (
-              <>Welcome back, <span className="home-title">{userName}!</span></>
+              <>
+                Welcome back, <span className="home-title">{userName}!</span>
+              </>
             ) : (
-              <>Welcome to{" "}
+              <>
+                Welcome to{" "}
                 <span className="home-title">
                   Code<span className="text-blue-400">Collaby</span>
                 </span>

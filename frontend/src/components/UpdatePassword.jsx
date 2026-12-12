@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import axios from "axios";
-import { getUserId } from "../utils/userUtils";
+
 const BASE_URL = import.meta.env.VITE_BACKEND_URL;
 
 const UpdatePassword = () => {
@@ -22,36 +22,42 @@ const UpdatePassword = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    const userId = getUserId();
-   try {
-    const response = await axios.post(`${BASE_URL}/api/update-password/${userId}`,formData,{
-      withCredentials: true,
-      headers: {
-        "Content-Type": "application/json",
-      },
-    })
-    
-    if(response.status == 200){
-      toast.success(response.data.message, {
-        id: "success",
-        duration: 3000,
-      });
-      navigate("/dashboard");
+
+    try {
+      // URL se ${userId} hata diya gaya hai; cookie automatically jayegi
+      const response = await axios.post(
+        `${BASE_URL}/api/update-password`,
+        formData,
+        {
+          withCredentials: true,
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      if (response.status === 200) {
+        toast.success(response.data.message, {
+          id: "success",
+          duration: 3000,
+        });
+        navigate("/dashboard");
+      }
+    } catch (error) {
+      if (error.response) {
+        toast.error(error.response.data.message || "Something went wrong", {
+          id: "error",
+          duration: 3000,
+        });
+      } else {
+        toast.error("Network error or server not reachable", {
+          id: "error",
+          duration: 3000,
+        });
+      }
+    } finally {
+      setLoading(false);
     }
-   } catch (error) {
-    if (error.response) {
-      toast.error(error.response.data.message || "Something went wrong", {
-        id: "error",
-        duration: 3000,
-      });
-    }else{
-      toast.error("Network error or server not reachable", {
-        id: "error",
-        duration: 3000,
-      });
-    }
-   
-   }
   };
 
   return (
@@ -66,6 +72,7 @@ const UpdatePassword = () => {
             <input
               type="password"
               name="currentPassword"
+              value={formData.currentPassword}
               onChange={handleChange}
               className="update-password-input"
               required
@@ -76,6 +83,7 @@ const UpdatePassword = () => {
             <input
               type="password"
               name="newPassword"
+              value={formData.newPassword}
               onChange={handleChange}
               className="update-password-input"
               required
@@ -86,6 +94,7 @@ const UpdatePassword = () => {
             <input
               type="password"
               name="confirmPassword"
+              value={formData.confirmPassword}
               onChange={handleChange}
               className="update-password-input"
               required
@@ -93,10 +102,18 @@ const UpdatePassword = () => {
           </div>
           <button
             type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl transition"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl transition disabled:opacity-50"
             disabled={loading}
           >
-            {loading ? <img src='/load2.svg' alt="Loading..." className="w-6 h-6 mx-auto animate-spin" /> : "Update Password"}
+            {loading ? (
+              <img
+                src="/load2.svg"
+                alt="Loading..."
+                className="w-6 h-6 mx-auto animate-spin"
+              />
+            ) : (
+              "Update Password"
+            )}
           </button>
         </form>
       </div>

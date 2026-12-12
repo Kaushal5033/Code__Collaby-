@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { fetchUserData, getUserId } from "../utils/userUtils";
 import { toast } from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import axios from "axios";
@@ -10,38 +9,29 @@ const BASE_URL = import.meta.env.VITE_BACKEND_URL;
 
 const EditProfile = () => {
   const navigate = useNavigate();
-  const [userData, setUserData] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [originalEmail, setOriginalEmail] = useState("");
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    bio: "",
-  });
-  const [showVerify, setShowVerify] = useState(false);
 
-  const userId = getUserId();
+  const userData = useLocation().state?.user;
+  const [formData, setFormData] = useState({
+    name: userData?.fullName || "",
+    email: userData?.email || "",
+    bio: userData?.bio || "",
+  });
 
   useEffect(() => {
+    if (userData) return;
     const fetchData = async () => {
       setLoading(true);
       try {
-        const userData = await fetchUserData(userId);
-        setUserData(userData);
-        setOriginalEmail(userData.email);
-        setFormData({
-          name: userData.fullName,
-          email: userData.email,
-          bio: userData.bio,
+        const res = await axios.get(`${BASE_URL}/api/users/dashboard`, {
+          withCredentials: true,
         });
-        if (userData.message || userData.success === false) {
-          toast.error(userData.message, {
-            id: "error",
-            duration: 2000,
-          });
-          localStorage.removeItem("userId");
-          navigate("/login");
-        }
+        const user = res.data.data;
+        setFormData({
+          name: user.fullName || "",
+          email: user.email || "",
+          bio: user.bio || "",
+        });
       } catch (err) {
         if (err.response) {
           toast.error(err.response.data.message, {
@@ -60,11 +50,7 @@ const EditProfile = () => {
     };
 
     fetchData();
-  }, [userId]);
-
-  useEffect(() => {
-    setShowVerify(formData.email !== originalEmail);
-  }, [formData.email, originalEmail]);
+  }, [userData, navigate]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -74,15 +60,13 @@ const EditProfile = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      await axios.post(`${BASE_URL}/api/change-profile/${userId}`, formData,{
+      await axios.post(`${BASE_URL}/api/change-profile`, formData, {
         withCredentials: true,
       });
       toast.success("Profile updated successfully", {
         id: "profile-updated",
         duration: 3000,
       });
-      setUserData({ ...userData, ...formData });
-      setOriginalEmail(formData.email);
     } catch (error) {
       if (error.response) {
         toast.error(error.response.data.message, {
@@ -136,15 +120,6 @@ const EditProfile = () => {
                 className="profile-input cursor-not-allowed"
                 required
               />
-              {showVerify && (
-                <button
-                  type="button"
-                  className="bg-blue-600 hover:bg-blue-700 text-white mt-5 py-3 px-8 rounded-xl transition"
-                  onClick={() => alert("Verification email sent")}
-                >
-                  Verify Email
-                </button>
-              )}
             </div>
 
             <div className="md:col-span-2">
@@ -173,7 +148,7 @@ const EditProfile = () => {
               >
                 {loading ? (
                   <img
-                    src='/load2.svg'
+                    src="/load2.svg"
                     alt="Loading..."
                     className="w-6 h-6 mx-auto animate-spin"
                   />

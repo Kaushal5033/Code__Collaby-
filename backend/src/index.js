@@ -11,10 +11,6 @@ dbConnection()
 
 const PORT = process.env.PORT
 
-// app.listen(PORT, () => {
-//     console.log('App is listening on the port', PORT)
-// })
-
 app.get('/', (req, res) => { res.send('Welcome to Code Collaby') })
 server.listen(PORT, () => {
     console.log(`Server is running on ${PORT}`);

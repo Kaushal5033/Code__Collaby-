@@ -1,8 +1,8 @@
-import React from "react";
+
+import React, { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { useState } from "react";
 import { HiMenu, HiX } from "react-icons/hi";
-import {  getUserId ,logout } from "../utils/userUtils";
+import { getUserId, logout } from "../utils/userUtils";
 import toast from "react-hot-toast";
 
 const Navbar = () => {
@@ -10,107 +10,137 @@ const Navbar = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const userId = getUserId();
+
   const login_profile = () => {
     if (userId) {
       navigate("/edit-profile");
     } else {
       navigate("/login");
     }
-  }
+  };
+
   const dashboard_about = () => {
     if (userId) {
       navigate("/dashboard");
     } else {
       navigate("/about");
     }
-  }
+  };
+
   const signup_logout = async () => {
     if (userId) {
       setLoading(true);
       await logout();
       navigate("/login");
       toast.success("Logout successful!", {
-        id: 'logout-success',
+        id: "logout-success",
         duration: 3000,
       });
     } else {
       navigate("/signup");
     }
   };
+
+  const navClass = ({ isActive }) =>
+    `relative px-3 py-2 text-sm font-medium transition-colors duration-200 ${
+      isActive
+        ? "text-blue-400"
+        : "text-slate-300 hover:text-white"
+    }`;
+
+  const mobileNavClass = ({ isActive }) =>
+    `block w-full px-4 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200 ${
+      isActive
+        ? "bg-blue-500/10 text-blue-400"
+        : "text-slate-300 hover:bg-slate-700/50 hover:text-white"
+    }`;
+
   return (
-    <nav className="bg-black backdrop-blur-sm shadow-md fixed w-full z-50">
+    <nav className="fixed top-0 left-0 w-full z-50 bg-slate-900/95 backdrop-blur-xl border-b border-slate-700/70 shadow-lg shadow-black/10">
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        {/* Main Navbar */}
         <div className="flex items-center justify-between h-16">
+
+          {/* Logo */}
           <div className="flex-shrink-0">
-            <NavLink to="/" className="flex items-center">
-              <span className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-                Code
-                <span className="text-blue-400">Collaby</span>
+            <NavLink
+              to="/"
+              className="flex items-center"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              <span className="text-2xl font-bold tracking-tight bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent">
+                Code<span className="text-blue-300">Collaby</span>
               </span>
             </NavLink>
           </div>
 
-          {/* Desktop Menu */}
-          <div className="hidden md:block">
-            <div className="ml-10 flex items-center space-x-8">
-              <NavLink
-                to="/"
-                className={({ isActive }) =>
-                  `nav-link ${
-                    isActive ? "text-blue-600" : ""
-                  }`
-                }
-              >
-                Home
-              </NavLink>
-              <button
-                to="/about"
-                className="nav-link"
-                onClick = {dashboard_about}
-              >
-               {userId ? 'Dashboard' : 'About'}
-              </button>
-              <NavLink
-                to="/collaborate"
-                className={({ isActive }) =>
-                  `nav-link ${
-                    isActive ? "text-blue-600" : ""
-                  }`
-                }
-              >
-                Collaborate
-              </NavLink>
-            </div>
+          {/* Desktop Navigation */}
+          <div className="hidden md:flex items-center gap-2">
+
+            <NavLink to="/" className={navClass}>
+              Home
+            </NavLink>
+
+            <button
+              type="button"
+              onClick={dashboard_about}
+              className="px-3 py-2 text-sm font-medium text-slate-300 hover:text-white transition-colors duration-200"
+            >
+              {userId ? "Dashboard" : "About"}
+            </button>
+
+            <NavLink to="/collaborate" className={navClass}>
+              Collaborate
+            </NavLink>
+
           </div>
 
           {/* Desktop Auth Buttons */}
-          <div className="hidden md:block">
-              <div className="ml-4 flex items-center md:ml-6 space-x-4">
-                <button
-                  onClick={login_profile} 
-                  className={
-                    `nav-link`
-                  }
-                >
-                  {userId ? "Your Profile" : "Login" }
-                </button>
-                <button
-                  onClick={signup_logout}
-                  className={
-                    `${userId ? "bg-red-600" : "bg-blue-600"} text-white px-4 py-2 rounded-md text-sm font-medium ${userId ? "hover:bg-red-700" : "hover:bg-blue-700"} transition duration-300 transform hover:scale-105`
-                  }
-                  disabled={loading}
-                >
-                  {loading ? <img src='/load2.svg' alt="Loading..." className="w-6 h-6 mx-auto animate-spin" /> : userId ? "Logout" : "Sign Up"}
-                </button>
-              </div>
+          <div className="hidden md:flex items-center gap-3">
+
+            <button
+              type="button"
+              onClick={login_profile}
+              className="px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-700/60 transition-colors duration-200"
+            >
+              {userId ? "Your Profile" : "Login"}
+            </button>
+
+            <button
+              type="button"
+              onClick={signup_logout}
+              disabled={loading}
+              className={`min-w-[95px] px-4 py-2 rounded-lg text-sm font-semibold text-white transition-colors duration-200 disabled:opacity-60 ${
+                userId
+                  ? "bg-red-600 hover:bg-red-500"
+                  : "bg-blue-600 hover:bg-blue-500"
+              }`}
+            >
+              {loading ? (
+                <img
+                  src="/load2.svg"
+                  alt="Loading..."
+                  className="w-5 h-5 mx-auto animate-spin"
+                />
+              ) : userId ? (
+                "Logout"
+              ) : (
+                "Sign Up"
+              )}
+            </button>
+
           </div>
 
-          {/* Mobile menu button */}
+          {/* Mobile Menu Toggle */}
           <div className="md:hidden">
             <button
+              type="button"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="text-gray-100 hover:text-blue-600 focus:outline-none"
+              className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/60 transition-colors"
+              aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isMenuOpen}
             >
               {isMenuOpen ? (
                 <HiX className="h-6 w-6" />
@@ -119,74 +149,79 @@ const Navbar = () => {
               )}
             </button>
           </div>
+
         </div>
 
         {/* Mobile Menu */}
         {isMenuOpen && (
-          <div className="md:hidden">
-            <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+          <div className="md:hidden border-t border-slate-700/70 py-4">
+
+            <div className="space-y-1">
+
               <NavLink
                 to="/"
-                className={({ isActive }) =>
-                  `nav-link-mobile ${
-                    isActive ? "text-blue-600" : ""
-                  }`
-                }
+                className={mobileNavClass}
                 onClick={() => setIsMenuOpen(false)}
               >
                 Home
               </NavLink>
-              <NavLink
-                to="/about"
-                className={({ isActive }) =>
-                  `nav-link-mobile ${
-                    isActive ? "text-blue-600" : ""
-                  }`
-                }
-                onClick={() => setIsMenuOpen(false)}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  dashboard_about();
+                }}
+                className="block w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-700/50 hover:text-white transition-colors"
               >
-                About
-              </NavLink>
+                {userId ? "Dashboard" : "About"}
+              </button>
+
               <NavLink
                 to="/collaborate"
-                className={({ isActive }) =>
-                  `nav-link-mobile ${
-                    isActive ? "text-blue-600" : ""
-                  }`
-                }
+                className={mobileNavClass}
                 onClick={() => setIsMenuOpen(false)}
               >
                 Collaborate
               </NavLink>
-              <div className="pt-4 pb-3 border-t border-gray-700">
-                  <>
-                    <NavLink
-                      to="/login"
-                      className={({ isActive }) =>
-                        `nav-link-mobile ${
-                          isActive ? "text-blue-600" : ""
-                        }`
-                      }
-                      onClick={() => setIsMenuOpen(false)}
-                    >
-                      Login
-                    </NavLink>
-                    <NavLink
-                      to="/signup"
-                      className={({ isActive }) =>
-                        `block bg-blue-600 text-white px-3 py-2 rounded-md text-base font-medium hover:bg-blue-700 transition duration-300 mt-2 ${
-                          isActive ? "bg-blue-700" : ""
-                        }`
-                      }
-                      onClick={() => setIsMenuOpen(false)}
-                    >
-                      Sign Up
-                    </NavLink>
-                  </>
-              </div>
+
             </div>
+
+            {/* Mobile Auth */}
+            <div className="mt-4 pt-4 border-t border-slate-700/70 grid grid-cols-2 gap-3">
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  login_profile();
+                }}
+                className="px-3 py-2.5 rounded-lg border border-slate-600 text-slate-200 text-sm font-medium hover:bg-slate-700 transition-colors"
+              >
+                {userId ? "Your Profile" : "Login"}
+              </button>
+
+              <button
+                type="button"
+                onClick={async () => {
+                  setIsMenuOpen(false);
+                  await signup_logout();
+                }}
+                disabled={loading}
+                className={`px-3 py-2.5 rounded-lg text-white text-sm font-semibold transition-colors disabled:opacity-60 ${
+                  userId
+                    ? "bg-red-600 hover:bg-red-500"
+                    : "bg-blue-600 hover:bg-blue-500"
+                }`}
+              >
+                {loading ? "Please wait..." : userId ? "Logout" : "Sign Up"}
+              </button>
+
+            </div>
+
           </div>
         )}
+
       </div>
     </nav>
   );

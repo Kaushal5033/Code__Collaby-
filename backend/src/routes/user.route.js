@@ -11,7 +11,7 @@ router.post("/signup", registerUser)
 router.post("/verify-otp", verifyOtp)
 router.post("/login", userLogin)
 // Protected route with JWT authentication
-router.get('/dashboard/:userId', verifyJwt, getUserDashboard);
+router.get('/dashboard', verifyJwt, getUserDashboard);
 router.get('/logout', logoutUser);
 
 export default router;

@@ -8,7 +8,7 @@ import { generateAccessToken, generateRefreshToken } from "../utils/GenerateAcce
 
 dotenv.config();
 
-// Register a new user - Step 1: Send OTP via Email
+// Register a new user
 const registerUser = async (req, res) => {
   try {
     const { fullName, email, password, confirmPassword } = req.body;
@@ -30,7 +30,9 @@ const registerUser = async (req, res) => {
     await sendMail(email, 'Sign Up Verification OTP', 'Sign Up Verification OTP', `<div>${otp}</div>`);
 
     // Avoid storing password in cookie payload (insecure); hash instead if necessary
-    const tokenPayload = { email, fullName, password, otp };
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const tokenPayload = { email, fullName, password: hashedPassword, otp };
+
     const verificationToken = jwt.sign(tokenPayload, process.env.TOKEN_SECRET, { expiresIn: '5m' });
 
     res.cookie('verifyOtp', verificationToken, {

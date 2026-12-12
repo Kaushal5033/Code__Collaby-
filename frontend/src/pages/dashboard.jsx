@@ -30,22 +30,19 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const userId = localStorage.getItem("userId");
-        if (!userId) return navigate("/login");
+        // const userId = localStorage.getItem("userId");
+        // if (!userId) return navigate("/login");
 
-        const userRes = await axios.get(
-          `${BASE_URL}/api/users/dashboard/${userId}`,
-          {
-            withCredentials: true,
-          }
-        );
+        const userRes = await axios.get(`${BASE_URL}/api/users/dashboard`, {
+          withCredentials: true,
+        });
         setUser(userRes.data.data);
 
         const projectRes = await axios.get(
           `${BASE_URL}/api/projects/my-projects`,
           {
             withCredentials: true,
-          }
+          },
         );
         setProjects(projectRes.data || []);
         setLoading(false);
@@ -66,7 +63,7 @@ const Dashboard = () => {
       const res = await axios.post(
         `${BASE_URL}/api/projects/create-project`,
         { title: projectName, description: projectDescription },
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       console.log("Create project response:", res.data);
@@ -103,7 +100,7 @@ const Dashboard = () => {
       const res = await axios.put(
         `${BASE_URL}/api/projects/update/${editProjectId}`,
         { title: editTitle, description: editDescription },
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       console.log("Update project response:", res.data);
@@ -116,7 +113,7 @@ const Dashboard = () => {
       }
 
       setProjects((prev) =>
-        prev.map((p) => (p._id === editProjectId ? updatedProject : p))
+        prev.map((p) => (p._id === editProjectId ? updatedProject : p)),
       );
       toast.success("Project updated!");
       setShowEditModal(false);
@@ -158,7 +155,7 @@ const Dashboard = () => {
                 </h1>
                 <p className="text-gray-400 mt-2">{user?.bio}</p>
                 <button
-                  onClick={() => navigate("/edit-profile")}
+                  onClick={() => navigate("/edit-profile", { state: { user } })}
                   className="mt-4 px-4 py-2 bg-blue-600/90 text-white rounded-lg hover:bg-blue-700"
                 >
                   Edit Profile
@@ -180,8 +177,7 @@ const Dashboard = () => {
           <div className="flex items-center w-32 p-2 gap-1 mb-4 bg-green-600 text-gray-200 font-bold rounded-md">
             <h2>My Projects</h2>
             <GoProjectSymlink />
-            </div>
-          
+          </div>
 
           <div className="bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-6 mb-8">
             {projects.length > 0 ? (
