@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
@@ -20,104 +21,155 @@ const Collaborate = () => {
 
   const handleGenerateRoom = () => {
     setRoomId(uuidv4());
-    toast.success("Room ID generated successfully",{
-      id: 'room-generated',
+    toast.success("Room ID generated successfully", {
+      id: "room-generated",
       duration: 3000,
     });
   };
 
   const handleJoinRoom = () => {
     if (!userName.trim() || !roomId.trim()) {
-      toast.error("Please enter a room ID and your name",{
-        id: 'room-error',
+      toast.error("Please enter a room ID and your name", {
+        id: "room-error",
         duration: 3000,
       });
       return;
     }
 
-    toast.success("Room Joined Successfully",{
-      id: 'room-joining',
+    toast.success("Room Joined Successfully", {
+      id: "room-joining",
       duration: 3000,
     });
+
     navigate(`/collaborate_2/${roomId.trim()}`, {
-  state: { userName: userName.trim() },
-   });
+      state: { userName: userName.trim() },
+    });
   };
 
   return (
     <div className="flex flex-col min-h-screen bg-slate-800 text-white">
       <Navbar />
 
-      <div className="flex-1 flex items-center min-h-screen justify-center py-8 px-4">
-        <div className="w-full max-w-2xl mt-12">
-          <div className="text-center mb-4">
-            <h1 className="text-4xl font-bold mb-4">Choose coding adventure</h1>
+      <main className="relative flex-1 flex items-center justify-center mt-8 px-4 pt-10 pb-8 overflow-hidden">
+
+        {/* Background effects */}
+        <div className="absolute top-10 left-10 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-10 right-10 w-64 h-64 bg-green-500/10 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="relative w-full max-w-xl mx-auto">
+
+          {/* Heading */}
+          <div className="text-center mb-7">
+            <span className="inline-flex items-center gap-2 text-xs font-medium text-blue-300 bg-blue-500/10 border border-blue-400/20 rounded-full px-4 py-1.5 mb-4">
+              <span className="w-1.5 h-1.5 bg-green-400 rounded-full" />
+              Real-time Collaboration
+            </span>
+
+            <h1 className="text-3xl sm:text-4xl font-bold mb-3">
+              Code Together,
+              <span className="text-blue-400"> Build Together.</span>
+            </h1>
+
+            <p className="text-sm text-slate-400 max-w-md mx-auto">
+              Create a room or join your team in an existing workspace.
+              Collaborate and build something amazing together.
+            </p>
           </div>
 
-          <div className="bg-white/5 backdrop-blur-sm rounded-2xl shadow-lg p-12 border border-white/10">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleJoinRoom();
-              }}
-              className="space-y-8"
-            >
-              <div>
-                <label
-                  htmlFor="userName"
-                  className="block text-xl font-semibold text-slate-400 mb-3"
-                >
-                  Your Name
-                </label>
-                <input
-                  type="text"
-                  id="userName"
-                  value={userName}
-                  onChange={(e) => setUserName(e.target.value)}
-                  className="collaborate-input-output"
-                  placeholder="Enter your name"
-                  required
-                />
+          {/* Main Card */}
+          <div className="bg-slate-900/60 border border-slate-700 rounded-2xl shadow-xl overflow-hidden">
+
+            <div className="p-6 sm:p-8">
+
+              <div className="mb-6">
+                <h2 className="text-xl font-semibold">
+                  Enter Your Workspace
+                </h2>
+                <p className="text-sm text-slate-400 mt-1">
+                  Fill in your details to continue.
+                </p>
               </div>
 
-              <div>
-                <label
-                  htmlFor="roomId"
-                  className="block text-xl font-semibold text-slate-400 mb-3"
-                >
-                  Room ID (for joining)
-                </label>
-                <input
-                  type="text"
-                  id="roomId"
-                  value={roomId}
-                  onChange={(e) => setRoomId(e.target.value)}
-                  className="collaborate-input-output"
-                  placeholder="Enter room ID to join"
-                  required
-                />
-              </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleJoinRoom();
+                }}
+                className="space-y-5"
+              >
 
-              <div className="space-y-6 pt-8">
-                <button
-                  type="button"
-                  onClick={handleGenerateRoom}
-                  className="w-full bg-blue-600 text-white p-4 text-lg rounded-xl hover:bg-blue-600 transform hover:scale-[1.02] transition-all duration-200 font-medium"
-                >
-                  Create New Room
-                </button>
+                {/* Name Input */}
+                <div>
+                  <label
+                    htmlFor="userName"
+                    className="block text-sm font-medium text-slate-300 mb-2"
+                  >
+                    Your Name
+                  </label>
 
-                <button
-                  type="submit"
-                  className="w-full bg-green-500 text-white p-4 text-lg rounded-xl hover:bg-green-600 transition-all duration-200 transform hover:scale-[1.02] font-medium"
-                >
-                  Join Room
-                </button>
-              </div>
-            </form>
+                  <input
+                    type="text"
+                    id="userName"
+                    value={userName}
+                    onChange={(e) => setUserName(e.target.value)}
+                    className="w-full h-10 px-3 bg-slate-800 border border-slate-700 rounded-lg text-sm text-white placeholder:text-slate-500 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-colors"
+                    placeholder="Enter your name"
+                    required
+                  />
+                </div>
+
+                {/* Room ID Input */}
+                <div>
+                  <label
+                    htmlFor="roomId"
+                    className="block text-sm font-medium text-slate-300 mb-2"
+                  >
+                    Room ID
+                  </label>
+
+                  <input
+                    type="text"
+                    id="roomId"
+                    value={roomId}
+                    onChange={(e) => setRoomId(e.target.value)}
+                    className="w-full h-10 px-3 bg-slate-800 border border-slate-700 rounded-lg text-sm text-white placeholder:text-slate-500 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-colors"
+                    placeholder="Enter room ID to join"
+                    required
+                  />
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex items-center gap-3 pt-2">
+
+                  <button
+                    type="button"
+                    onClick={handleGenerateRoom}
+                    className="flex-1 h-10 px-4 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition-colors duration-200"
+                  >
+                    + Create New Room
+                  </button>
+
+                  <button
+                    type="submit"
+                    className="flex-1 h-10 px-4 rounded-lg bg-green-600 hover:bg-green-500 text-white text-sm font-semibold transition-colors duration-200"
+                  >
+                    Join Room →
+                  </button>
+
+                </div>
+              </form>
+            </div>
+
+            {/* Card Footer */}
+            <div className="px-6 py-3 border-t border-slate-700/70 bg-slate-800/50">
+              <p className="text-xs text-center text-slate-400">
+                Secure workspace · Collaborate with your team in real time
+              </p>
+            </div>
+
           </div>
         </div>
-      </div>
+      </main>
 
       <Footer />
     </div>

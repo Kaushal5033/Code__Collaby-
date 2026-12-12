@@ -12,6 +12,7 @@ const server = http.createServer(app);
 const allowedOrigins = [
   "http://localhost:5173",
   "https://codecollaby-frontend.onrender.com",
+  "https://code-collaby-66ei.onrender.com"
 ];
 
 const io = new Server(server, {

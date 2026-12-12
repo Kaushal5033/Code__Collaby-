@@ -6,10 +6,10 @@ import userRoute from "./routes/user.route.js";
 import compilerRoutes from "./routes/compiler.routes.js";
 import resetPasswordRoute from "./routes/resetPassword.route.js";
 import updatePassword from "./controllers/updatePassword.controller.js";
-import changeProfile from "./routes/changeProfile.router.js";
 import verifyJwt from "./middlewares/auth.middleware.js";
 import projectRoutes from "./routes/project.routes.js";
 import chatRoutes from "./routes/chat.route.js";
+import changeProfile from "./controllers/changeProfile.controller.js";
 
 const app = express();
 
@@ -42,8 +42,8 @@ app.use(express.static("public"));
 app.use("/api/users", userRoute);
 app.use("/api/compiler", compilerRoutes);
 app.use("/api/change-password", resetPasswordRoute);
-app.use("/api/change-profile", verifyJwt, changeProfile);
-app.use("/api/update-password/:userId", verifyJwt, updatePassword);
+app.post("/api/change-profile", verifyJwt, changeProfile);
+app.post("/api/update-password", verifyJwt, updatePassword);
 
 app.use("/api/projects", projectRoutes);
 app.use("/api/chat", chatRoutes);
